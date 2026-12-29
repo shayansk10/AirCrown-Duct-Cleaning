@@ -36,6 +36,7 @@ export function Footer({
   // Include only sections currently published and present in the DOM
   const quickLinks: QuickLinkItem[] = [
     { label: 'Home', targetId: 'home' },
+    { label: 'About Us', targetId: 'about' },
     { label: 'Our Services', targetId: 'services' },
     { label: 'How It Works', targetId: 'how-it-works' },
     { label: 'Before & After', targetId: 'before-after' },

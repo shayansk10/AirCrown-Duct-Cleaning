@@ -64,6 +64,7 @@ interface DatePickerFieldProps {
   onChange: (value: string) => void;
   hasError?: boolean;
   describedBy?: string;
+  popoverPlacement?: 'down' | 'up';
 }
 
 export function DatePickerField({
@@ -72,6 +73,7 @@ export function DatePickerField({
   onChange,
   hasError = false,
   describedBy,
+  popoverPlacement = 'down',
 }: DatePickerFieldProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -93,7 +95,10 @@ export function DatePickerField({
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('touchstart', handleOutside, { passive: true });
@@ -167,7 +172,9 @@ export function DatePickerField({
         <div
           role="dialog"
           aria-label="Choose preferred date"
-          className="absolute left-1/2 z-30 mt-2 w-[min(300px,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-[#C9A45C]/40 bg-[#062018] p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:left-0 sm:w-[300px] sm:translate-x-0 sm:p-4"
+          className={`absolute left-1/2 z-30 w-[min(300px,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-[#C9A45C]/40 bg-[#062018] p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:left-0 sm:w-[300px] sm:translate-x-0 sm:p-4 ${
+            popoverPlacement === 'up' ? 'bottom-full mb-2' : 'mt-2'
+          }`}
         >
           <div className="mb-3 flex items-center justify-between">
             <button

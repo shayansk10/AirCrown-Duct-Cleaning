@@ -1,12 +1,13 @@
-import { useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
 } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ServiceVideo } from './ServiceVideo';
+import { ServiceDetailsModal } from './ServiceDetailsModal';
 import { SERVICES, type ServiceItem } from '../data/services';
 
 interface ServicesSectionProps {
@@ -18,10 +19,16 @@ const EASE_CINEMA = [0.16, 1, 0.3, 1] as const;
 interface ServiceRowProps {
   service: ServiceItem;
   onOpenEstimate: (serviceName?: string) => void;
+  onViewDetails: (service: ServiceItem, triggerEl: HTMLButtonElement | null) => void;
   showDivider: boolean;
 }
 
-function ServiceRow({ service, onOpenEstimate, showDivider }: ServiceRowProps) {
+function ServiceRow({
+  service,
+  onOpenEstimate,
+  onViewDetails,
+  showDivider,
+}: ServiceRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const isVideoRight = service.videoSide === 'right';
@@ -127,7 +134,23 @@ function ServiceRow({ service, onOpenEstimate, showDivider }: ServiceRowProps) {
               {service.description}
             </motion.p>
 
-            {/* Gold-Accented Estimate Button */}
+            {/* Semantic crawlable service scope details mirroring the interactive details modal */}
+            <div className="sr-only">
+              <h4>What&apos;s Included in {service.title}</h4>
+              <ul>
+                {service.included.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <h4>Key Benefits of {service.title}</h4>
+              <ul>
+                {service.benefits.map((benefit) => (
+                  <li key={benefit}>{benefit}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Primary & Secondary Action Buttons */}
             <motion.div
               initial={
                 prefersReducedMotion ? false : { opacity: 0, y: 16 }
@@ -135,7 +158,7 @@ function ServiceRow({ service, onOpenEstimate, showDivider }: ServiceRowProps) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.72, delay: 0.34, ease: EASE_CINEMA }}
-              className="mt-7 sm:mt-8"
+              className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
             >
               <motion.button
                 type="button"
@@ -150,7 +173,7 @@ function ServiceRow({ service, onOpenEstimate, showDivider }: ServiceRowProps) {
                   boxShadow:
                     '0 12px 30px -12px rgba(201, 164, 92, 0.5), inset 0 1px 0 rgba(255, 246, 214, 0.55)',
                 }}
-                className="group relative inline-flex h-[48px] items-center justify-center gap-2 overflow-hidden rounded-full px-7 text-[14px] font-semibold tracking-[0.015em] text-[#072119] whitespace-nowrap shrink-0 cursor-pointer transition-shadow duration-200 hover:shadow-[0_16px_36px_-10px_rgba(201,164,92,0.62),inset_0_1px_0_rgba(255,248,224,0.75)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C982] focus-visible:ring-offset-2 focus-visible:ring-offset-[#103D30]"
+                className="group relative inline-flex h-[48px] w-full items-center justify-center gap-2 overflow-hidden rounded-full px-7 text-[14px] font-semibold tracking-[0.015em] text-[#072119] whitespace-nowrap shrink-0 cursor-pointer transition-shadow duration-200 hover:shadow-[0_16px_36px_-10px_rgba(201,164,92,0.62),inset_0_1px_0_rgba(255,248,224,0.75)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C982] focus-visible:ring-offset-2 focus-visible:ring-offset-[#103D30] sm:w-auto"
               >
                 <span
                   aria-hidden="true"
@@ -160,6 +183,22 @@ function ServiceRow({ service, onOpenEstimate, showDivider }: ServiceRowProps) {
                 <ArrowUpRight
                   aria-hidden="true"
                   className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </motion.button>
+
+              <motion.button
+                type="button"
+                aria-label={`View ${service.title} service details`}
+                onClick={(e) => onViewDetails(service, e.currentTarget)}
+                whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                transition={{ duration: 0.2, ease: EASE_CINEMA }}
+                className="group inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#C9A45C]/65 bg-transparent px-6 text-[14px] font-medium tracking-[0.015em] text-[#DFBE74] whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 hover:border-[#F3DC8A] hover:bg-[#C9A45C]/10 hover:text-[#F5E2A3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C982] focus-visible:ring-offset-2 focus-visible:ring-offset-[#103D30] sm:w-auto"
+              >
+                <span>View Service Details</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                 />
               </motion.button>
             </motion.div>
@@ -180,6 +219,40 @@ function ServiceRow({ service, onOpenEstimate, showDivider }: ServiceRowProps) {
 
 export function ServicesSection({ onOpenEstimate }: ServicesSectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleViewDetails = useCallback(
+    (service: ServiceItem, triggerEl: HTMLButtonElement | null) => {
+      lastTriggerRef.current = triggerEl;
+      setSelectedService(service);
+    },
+    []
+  );
+
+  const handleCloseModal = useCallback((restoreFocus = true) => {
+    setSelectedService(null);
+    if (restoreFocus) {
+      const trigger = lastTriggerRef.current;
+      lastTriggerRef.current = null;
+      window.requestAnimationFrame(() => {
+        trigger?.focus({ preventScroll: true });
+      });
+    } else {
+      lastTriggerRef.current = null;
+    }
+  }, []);
+
+  const handleEstimateFromModal = useCallback(
+    (serviceTitle: string) => {
+      handleCloseModal(false);
+      // Let the modal exit cleanly and scroll lock release before scrolling to #contact
+      window.requestAnimationFrame(() => {
+        onOpenEstimate(serviceTitle);
+      });
+    },
+    [handleCloseModal, onOpenEstimate]
+  );
 
   return (
     <section
@@ -282,11 +355,19 @@ export function ServicesSection({ onOpenEstimate }: ServicesSectionProps) {
               key={service.number}
               service={service}
               onOpenEstimate={onOpenEstimate}
+              onViewDetails={handleViewDetails}
               showDivider={idx < SERVICES.length - 1}
             />
           ))}
         </div>
       </div>
+
+      {/* Single Reusable Service Details Modal */}
+      <ServiceDetailsModal
+        service={selectedService}
+        onClose={handleCloseModal}
+        onRequestEstimate={handleEstimateFromModal}
+      />
     </section>
   );
 }

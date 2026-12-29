@@ -1,14 +1,15 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Navbar, type NavItemId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { AboutSection } from './components/AboutSection';
 import { ServicesSection } from './components/ServicesSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { Footer } from './components/Footer';
 import { BackToTopButton } from './components/BackToTopButton';
-import { SERVICE_OPTIONS, type ServiceOption } from './config/contact';
+import { INDIVIDUAL_SERVICES, type IndividualService } from './config/contact';
 import { ROUTE_SEO, applyRouteSeo } from './config/seo';
 import { trackPageView } from './lib/analytics';
 
@@ -33,6 +34,12 @@ const loadContactSection = () =>
     default: m.ContactSection,
   }));
 const ContactSection = lazy(loadContactSection);
+
+const loadEstimateModal = () =>
+  import('./components/EstimateModal').then((m) => ({
+    default: m.EstimateModal,
+  }));
+const EstimateModal = lazy(loadEstimateModal);
 
 const PrivacyPolicyPage = lazy(() =>
   import('./pages/PrivacyPolicyPage').then((m) => ({
@@ -63,8 +70,8 @@ function LegalPagePlaceholder() {
   );
 }
 
-function isServiceOption(value: string): value is ServiceOption {
-  return (SERVICE_OPTIONS as readonly string[]).includes(value);
+function isIndividualService(value: string): value is IndividualService {
+  return (INDIVIDUAL_SERVICES as readonly string[]).includes(value);
 }
 
 function normalizePath(pathname: string): string {
@@ -78,9 +85,11 @@ export default function App() {
   );
   const [activeNav, setActiveNav] = useState<NavItemId>('home');
   const [notice, setNotice] = useState<string | null>(null);
-  const [preselectedService, setPreselectedService] =
-    useState<ServiceOption | null>(null);
-  const [preselectNonce, setPreselectNonce] = useState(0);
+  const [isEstimateOpen, setIsEstimateOpen] = useState(false);
+  const [estimatePreselectedService, setEstimatePreselectedService] =
+    useState<IndividualService | null>(null);
+  const [estimateOpenNonce, setEstimateOpenNonce] = useState(0);
+  const estimateTriggerRef = useRef<HTMLElement | null>(null);
 
   const isPrivacyPage = currentPath === '/privacy-policy';
   const isTermsPage = currentPath === '/terms-and-conditions';
@@ -96,21 +105,23 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  // Preload ContactSection chunk during idle time so estimate CTA clicks scroll instantaneously
+  // Preload EstimateModal and ContactSection chunks during idle time for instant CTA response
   useEffect(() => {
-    if (isLegalPage || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof win.requestIdleCallback === 'function') {
       const id = win.requestIdleCallback(() => {
-        void loadContactSection();
+        void loadEstimateModal();
+        if (!isLegalPage) void loadContactSection();
       }, { timeout: 2000 });
       return () => win.cancelIdleCallback?.(id);
     }
     const timer = window.setTimeout(() => {
-      void loadContactSection();
+      void loadEstimateModal();
+      if (!isLegalPage) void loadContactSection();
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [isLegalPage]);
@@ -144,12 +155,15 @@ export default function App() {
     const handleScroll = () => {
       const contactEl = document.getElementById('contact');
       const servicesEl = document.getElementById('services');
+      const aboutEl = document.getElementById('about');
       const threshold = window.innerHeight * 0.35;
 
       if (contactEl && contactEl.getBoundingClientRect().top <= threshold) {
         setActiveNav((prev) => (prev === 'contact' ? prev : 'contact'));
       } else if (servicesEl && servicesEl.getBoundingClientRect().top <= threshold) {
         setActiveNav((prev) => (prev === 'services' ? prev : 'services'));
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= threshold) {
+        setActiveNav((prev) => (prev === 'about' ? prev : 'about'));
       } else {
         setActiveNav((prev) => (prev === 'home' ? prev : 'home'));
       }
@@ -181,6 +195,7 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
+        if (targetId === 'about') setActiveNav('about');
         if (targetId === 'services') setActiveNav('services');
         if (targetId === 'contact') setActiveNav('contact');
         const el = document.getElementById(targetId);
@@ -237,21 +252,42 @@ export default function App() {
     navigateToSection('services');
   }, [navigateToSection]);
 
-  const scrollToContact = useCallback(
-    (serviceName?: string) => {
-      if (serviceName && isServiceOption(serviceName)) {
-        setPreselectedService(serviceName);
-        setPreselectNonce((prev) => prev + 1);
-      }
-      navigateToSection('contact');
-    },
-    [navigateToSection]
-  );
+  const openEstimateModal = useCallback((serviceName?: string) => {
+    setNotice(null);
+    estimateTriggerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (serviceName && isIndividualService(serviceName)) {
+      setEstimatePreselectedService(serviceName);
+    } else {
+      setEstimatePreselectedService(null);
+    }
+    setEstimateOpenNonce((prev) => prev + 1);
+    setIsEstimateOpen(true);
+  }, []);
+
+  const handleCloseEstimateModal = useCallback((restoreFocus = true) => {
+    setIsEstimateOpen(false);
+    const trigger = estimateTriggerRef.current;
+    estimateTriggerRef.current = null;
+    if (restoreFocus && trigger) {
+      window.requestAnimationFrame(() => {
+        trigger.focus({ preventScroll: true });
+      });
+    }
+  }, []);
+
+  const scrollToContact = useCallback(() => {
+    navigateToSection('contact');
+  }, [navigateToSection]);
 
   const handleSelectNav = useCallback(
     (id: NavItemId) => {
       if (id === 'home') {
         navigateToSection('home');
+        return;
+      }
+      if (id === 'about') {
+        navigateToSection('about');
         return;
       }
       if (id === 'services') {
@@ -262,15 +298,13 @@ export default function App() {
         scrollToContact();
         return;
       }
-      setActiveNav(id);
-      showNotice('The About section is planned for the next stage.');
     },
-    [navigateToSection, scrollToServices, scrollToContact, showNotice]
+    [navigateToSection, scrollToServices, scrollToContact]
   );
 
   const handleOpenEstimate = useCallback(() => {
-    scrollToContact();
-  }, [scrollToContact]);
+    openEstimateModal();
+  }, [openEstimateModal]);
 
   const handleOpenPrivacyPolicy = useCallback(() => {
     navigateToPath('/privacy-policy');
@@ -315,7 +349,8 @@ export default function App() {
                 onOpenEstimate={handleOpenEstimate}
                 onExploreServices={scrollToServices}
               />
-              <ServicesSection onOpenEstimate={scrollToContact} />
+              <AboutSection onOpenEstimate={handleOpenEstimate} />
+              <ServicesSection onOpenEstimate={openEstimateModal} />
               <WhyChooseSection onOpenEstimate={handleOpenEstimate} />
               <HowItWorksSection onOpenEstimate={handleOpenEstimate} />
               <Suspense fallback={<SectionPlaceholder />}>
@@ -329,8 +364,7 @@ export default function App() {
               </Suspense>
               <Suspense fallback={<SectionPlaceholder />}>
                 <ContactSection
-                  preselectedService={preselectedService}
-                  preselectNonce={preselectNonce}
+                  onOpenEstimate={handleOpenEstimate}
                   onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
                   onOpenTermsAndConditions={handleOpenTermsAndConditions}
                 />
@@ -344,6 +378,17 @@ export default function App() {
             onNavigateToService={navigateToService}
           />
         </main>
+
+        <Suspense fallback={null}>
+          <EstimateModal
+            isOpen={isEstimateOpen}
+            preselectedService={estimatePreselectedService}
+            openNonce={estimateOpenNonce}
+            onClose={handleCloseEstimateModal}
+            onOpenPrivacyPolicy={handleOpenPrivacyPolicy}
+            onOpenTermsAndConditions={handleOpenTermsAndConditions}
+          />
+        </Suspense>
 
         <BackToTopButton />
 
