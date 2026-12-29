@@ -1,0 +1,66 @@
+export interface ServiceItem {
+  number: string;
+  id: string;
+  title: string;
+  serviceType: string;
+  description: string;
+  videoSrc: string;
+  posterSrc: string;
+  posterAlt: string;
+  videoSide: 'left' | 'right';
+}
+
+export const SERVICES: ServiceItem[] = [
+  {
+    number: '01',
+    id: 'air-duct-cleaning',
+    title: 'Air Duct Cleaning',
+    serviceType: 'Residential Air Duct Cleaning',
+    description:
+      'Professional residential air duct cleaning to remove accumulated dust, dirt, and debris from your air ducts and support cleaner indoor airflow.',
+    videoSrc: '/assets/optimized/service-air-duct.mp4',
+    posterSrc: '/assets/optimized/service-poster-air-duct.webp',
+    posterAlt:
+      'Professional residential air duct cleaning service removing dust and debris inside ductwork',
+    videoSide: 'left',
+  },
+  {
+    number: '02',
+    id: 'dryer-vent-cleaning',
+    title: 'Dryer Vent Cleaning',
+    serviceType: 'Professional Dryer Vent Cleaning',
+    description:
+      'Professional dryer vent cleaning to remove trapped lint and debris, improve dryer airflow, and help reduce lint-related fire risks.',
+    videoSrc: '/assets/optimized/service-dryer-vent.mp4',
+    posterSrc: '/assets/optimized/service-poster-dryer-vent.webp',
+    posterAlt:
+      'Professional dryer vent cleaning brush clearing trapped lint inside a household vent pipe',
+    videoSide: 'right',
+  },
+  {
+    number: '03',
+    id: 'hvac-services',
+    title: 'HVAC Services',
+    serviceType: 'Residential HVAC Services',
+    description:
+      'Professional HVAC services designed to support efficient system performance and year-round home comfort.',
+    videoSrc: '/assets/optimized/service-hvac.mp4',
+    posterSrc: '/assets/optimized/service-poster-hvac.webp',
+    posterAlt:
+      'Professional HVAC system maintenance and home ventilation inspection demonstration',
+    videoSide: 'left',
+  },
+  {
+    number: '04',
+    id: 'chimney-cleaning',
+    title: 'Chimney Cleaning',
+    serviceType: 'Residential Chimney Cleaning',
+    description:
+      'Professional chimney cleaning to remove accumulated soot and creosote and help maintain a cleaner, safer fireplace.',
+    videoSrc: '/assets/optimized/service-chimney.mp4',
+    posterSrc: '/assets/optimized/service-poster-chimney.webp',
+    posterAlt:
+      'Professional residential chimney cleaning removing soot and creosote buildup',
+    videoSide: 'right',
+  },
+];

@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Preserve prerendered static files (such as /privacy-policy/index.html and
+# /terms-and-conditions/index.html) and fall back to index.html for SPA routes.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false

@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+
+  --color-forest-950: #021a12;
+  --color-forest-900: #042c1f;
+  --color-forest-800: #073e2c;
+  --color-gold-100: #f9efc6;
+  --color-gold-200: #f3dc8a;
+  --color-gold-300: #e5c364;
+  --color-gold-400: #d4a83d;
+  --color-gold-500: #b88b26;
+  --color-gold-600: #916a18;
+  --color-ivory: #f7f8f5;
+  --color-ivory-muted: #d9e2dd;
+  --color-mint-fresh: #79e0c6;
+}
+
+@layer base {
+  html {
+    background-color: #021a12;
+    color: #f7f8f5;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: #021a12;
+    color: #f7f8f5;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.text-champagne-gold {
+  color: #e5c364;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .text-champagne-gold {
+    background: linear-gradient(
+      118deg,
+      #f9efc6 0%,
+      #eccf78 28%,
+      #d4a83d 62%,
+      #f2dc8d 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.btn-champagne {
+  background: linear-gradient(135deg, #f3dc8a 0%, #dfb851 48%, #c79a30 100%);
+  color: #031e15;
+  box-shadow:
+    0 10px 30px -10px rgba(212, 168, 61, 0.55),
+    inset 0 1px 0 rgba(255, 250, 224, 0.65);
+}
+
+.btn-champagne:hover {
+  background: linear-gradient(135deg, #f8e7a8 0%, #e7c462 48%, #d2a63a 100%);
+  box-shadow:
+    0 16px 38px -10px rgba(229, 195, 100, 0.62),
+    inset 0 1px 0 rgba(255, 252, 232, 0.85);
+}
+
+.nav-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(2, 24, 17, 0.78) 0%,
+    rgba(3, 30, 21, 0.52) 100%
+  );
+  border-bottom: 1px solid rgba(235, 206, 128, 0.14);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-glass {
+    background: linear-gradient(
+      180deg,
+      rgba(2, 24, 17, 0.62) 0%,
+      rgba(3, 30, 21, 0.34) 100%
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+
+.hero-perspective {
+  perspective: 1100px;
+}

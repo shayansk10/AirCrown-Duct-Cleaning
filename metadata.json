@@ -1,0 +1,6 @@
+{
+  "name": "Air Crown Duct Cleaning",
+  "description": "Luxury cinematic homepage for Air Crown Duct Cleaning — professional air duct and dryer vent cleaning services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
